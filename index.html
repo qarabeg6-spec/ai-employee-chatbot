@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Employee Chatbot</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f4f7fa;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .chat-container-wrapper {
+      background: white;
+      padding: 30px 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    #chatContainer {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 10px;
+      background: #f9f9f9;
+      height: 300px;
+      overflow-y: auto;
+      margin-bottom: 15px;
+    }
+
+    .message {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+
+    .user-message {
+      background-color: #007bff;
+      color: white;
+      align-self: flex-end;
+    }
+
+    .ai-message {
+      background-color: #e1f5e0;
+      color: #2a662a;
+      align-self: flex-start;
+    }
+
+    .error-message {
+      background-color: #f8d7da;
+      color: #721c24;
+      align-self: center;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 5px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #007bff;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="chat-container-wrapper">
+    <h2>AI Employee Chatbot</h2>
+    
+    <div id="chatContainer">
+      <!-- Chat messages will appear here -->
+    </div>
+
+    <form id="demoForm" action="https://hook.eu2.make.com/8b4cajegvt424nta3mqvrlhwgv4w5bfw" method="POST">
+      <input name="name" placeholder="Your Name" required />
+      <input name="email" placeholder="Your Email" type="email" required />
+      <input name="phone" placeholder="Your Phone" required />
+      <textarea name="message" placeholder="Your Message" required></textarea>
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('demoForm');
+    const chatContainer = document.getElementById('chatContainer');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+
+      // Show user's message in chat
+      appendMessage(data.message, 'user');
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        // Expect JSON response from Make.com webhook
+        const result = await response.json();
+
+        // Show AI response
+        appendMessage(result.message, 'ai');
+
+        form.reset();
+      } catch (error) {
+        appendMessage('Error: Unable to get AI response.', 'error');
+        console.error(error);
+      }
+    });
+
+    function appendMessage(text, type) {
+      const p = document.createElement('div');
+      p.classList.add('message');
+      if(type === 'user') p.classList.add('user-message');
+      else if(type === 'ai') p.classList.add('ai-message');
+      else if(type === 'error') p.classList.add('error-message');
+      p.textContent = text;
+      chatContainer.appendChild(p);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+  </script>
+</body>
+</html>
